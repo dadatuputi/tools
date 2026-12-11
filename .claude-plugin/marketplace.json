@@ -1,0 +1,14 @@
+{
+  "name": "tools",
+  "description": "Claude Code plugins kept with a shell setup",
+  "owner": {
+    "name": "tools"
+  },
+  "plugins": [
+    {
+      "name": "issue",
+      "source": "./plugins/issue",
+      "description": "File one bug, feature, task, docs gap, decision or incident on the project's own tracker, after grounding it in the code and asking only what the user alone knows."
+    }
+  ]
+}

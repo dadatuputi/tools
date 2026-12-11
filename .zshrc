@@ -1,4 +1,4 @@
-# ~/.zshrc - shared zsh config from github.com/dadatuputi/linuxenv
+# ~/.zshrc - shared zsh config from the tools repository
 #
 # Works on Debian and macOS. Anything that only
 # belongs on one machine goes in ~/.zshrc.local, which is sourced at the end

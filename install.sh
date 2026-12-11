@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh - link the linuxenv dotfiles into $HOME.
+# install.sh - link the shell dotfiles into $HOME.
 #
 #   ./install.sh            link files (existing files are moved to *.bak.<date>)
 #   ./install.sh --packages also install zsh, tmux, git, curl, vim and the

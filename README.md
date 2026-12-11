@@ -1,7 +1,10 @@
-# linuxenv
+# tools
 
-Shared shell setup: zsh, tmux and the oh-my-posh prompt, for Debian
-(including Proxmox hosts) and macOS with iTerm2.
+Two things that follow me from machine to machine: a shell setup (zsh, tmux
+and the oh-my-posh prompt, for Debian, including Proxmox hosts, and macOS with
+iTerm2), and Claude Code plugins. They install separately; take either one.
+
+## Shell setup
 
 | File | Linked to | What it is |
 |---|---|---|
@@ -11,20 +14,59 @@ Shared shell setup: zsh, tmux and the oh-my-posh prompt, for Debian
 | `oh-my-posh/atomic.omp.json` | `~/.config/oh-my-posh/atomic.omp.json` | Prompt theme (upstream atomic, right-hand block removed) |
 | `.vimrc` | `~/.vimrc` | Minimal vim settings |
 
-## Install
+### Install
 
 ```bash
-git clone https://github.com/dadatuputi/linuxenv ~/.local/share/linuxenv
-~/.local/share/linuxenv/install.sh --packages --posh
+git clone <this repository's URL> ~/.local/share/tools
+~/.local/share/tools/install.sh --packages --posh
 chsh -s "$(command -v zsh)"   # if zsh is not already the login shell
 ```
 
 `install.sh` symlinks the files above into `$HOME` and moves anything already
 there to `<file>.bak.<timestamp>`. Re-running it is safe. To update a machine:
-`git -C ~/.local/share/linuxenv pull`, then open a new shell (or
-`prefix + r` in tmux).
+`git -C ~/.local/share/tools pull`, then open a new shell (or `prefix + r` in
+tmux).
+
+This repository used to be called `linuxenv`. A machine that cloned it to
+`~/.local/share/linuxenv` keeps working: GitHub redirects the old address, and
+`install.sh` links from wherever the clone lives.
 
 The prompt needs a Nerd Font in the terminal. iTerm2 uses MesloLGS NF:
 https://github.com/romkatv/powerlevel10k#meslo-nerd-font-patched-for-powerlevel10k
 
 See [ZSH.md](ZSH.md), [TMUX.md](TMUX.md) and [PACKAGES.md](PACKAGES.md).
+
+## Claude Code plugins
+
+The repository is also a Claude Code plugin marketplace
+([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)). Each
+plugin lives in its own folder under [`plugins/`](plugins/).
+
+| Plugin | Command | What it does |
+|---|---|---|
+| [`issue`](plugins/issue/skills/issue/SKILL.md) | `/issue:issue` | Turns one bug, feature, task, docs gap, decision or incident into one issue on the project's own tracker (GitHub, GitLab, Forgejo or Gitea). It reads the code and the tracker first, asks only what the user alone knows, and files nothing until the user approves the exact draft. |
+
+### Install
+
+From the clone made above (or any clone of this repository):
+
+```bash
+claude plugin marketplace add ~/.local/share/tools
+claude plugin install issue@tools
+```
+
+Inside a session, the same commands start with `/plugin`. To update, pull the
+clone, then run `claude plugin marketplace update tools` and
+`claude plugin update issue@tools`. Remove a plugin with
+`claude plugin uninstall issue@tools`.
+
+### Add a plugin
+
+1. Create `plugins/<name>/.claude-plugin/plugin.json` with at least `name`.
+2. Put each skill in `plugins/<name>/skills/<skill>/SKILL.md`, with any
+   scripts beside it.
+3. List the plugin in `.claude-plugin/marketplace.json`.
+4. Run `claude plugin validate .` and `claude plugin validate plugins/<name>`.
+
+Plugin names must not start with `claude-` or `anthropic-`. Nothing here may
+hold personal data, hostnames, home paths or secrets: the repository is public.
