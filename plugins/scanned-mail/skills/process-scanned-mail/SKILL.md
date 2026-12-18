@@ -45,7 +45,7 @@ tools, run commands there (`device_bash`, folder under `$HOME/mnt/<name>`)
 and stage files to the container only to look at page images. Keep helper
 files in a scratch folder outside the records tree. Needed: `pdfinfo`,
 `pdftotext`, `pdftoppm`, Python 3 with `pikepdf` and Pillow;
-`tesseract` helps with bad OCR.
+`tesseract` for scans saved without OCR.
 
 ## 1. Inventory
 
@@ -100,7 +100,8 @@ create no new top-level folder without asking.
 ## 5. Manifest, then approval
 
 Show one table: `# | Source → pages | Document (key facts) | Destination |
-Verdict`, then the dropped pages and the action items. Ask the user to
+Verdict`, then the dropped pages, any documents that will get OCR (step 7a),
+and the action items. Ask the user to
 approve before writing anything, even when past runs were approved as
 proposed.
 
@@ -128,6 +129,23 @@ It checks page count, `/Rotate`, the SHA-256 of every image and content
 stream against the source page, and that page 1 still has text. Then look at
 every filed file that has a rotated page to confirm it reads upright. Go on
 only on `ALL OK`.
+
+### 7a. OCR (only when the scanner didn't)
+
+If a filed page has no text layer (verify.py notes `scan has no OCR text`),
+add one, with the user's approval in the manifest:
+
+```bash
+python3 -I <skill dir>/scripts/ocr_layer.py <filed file.pdf> ...    # --lang eng by default
+```
+
+It OCRs only the pages with no text, draws the text invisibly over the
+page, and keeps the image and original content streams byte for byte. It
+checks this before it replaces the file. Run verify.py again afterwards: it
+accepts a page whose only change is the added text layer. OCR the filed
+copies, never the scans. Some scanner settings save PDFs (often PDF/A)
+without OCR. If every batch arrives without text, tell the user to turn on
+the scanner's searchable-PDF option.
 
 ## 8. Log
 

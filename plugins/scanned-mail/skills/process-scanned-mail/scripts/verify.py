@@ -7,7 +7,8 @@ For each document in the plan (same format as file_pages.py) checks:
   - page count matches the plan
   - each page's /Rotate equals the source's /Rotate plus the planned delta
   - SHA-256 of every image XObject's raw stream and of the page's content
-    stream(s) equal the source page's
+    stream(s) equal the source page's (a page that ocr_layer.py gave a text
+    layer passes when its images and original streams are unchanged)
   - pdftotext finds words on page 1 (the OCR layer came along) whenever it
     finds words on the source page; a scan saved without OCR passes this
     check with a note. Skipped when pdftotext is not installed.
@@ -89,7 +90,14 @@ def main() -> int:
             want = sources[p["src"]].pages[p["page"] - 1]
             if rotate_of(got) != (rotate_of(want) + p.get("rotate", 0)) % 360:
                 errs.append(f"p{i} rotate {rotate_of(got)}")
-            if page_hashes(got) != page_hashes(want):
+            got_c, got_i = page_hashes(got)
+            want_c, want_i = page_hashes(want)
+            if (got_i == want_i and len(got_c) == len(want_c) + 3
+                    and got_c[1:1 + len(want_c)] == want_c):
+                # ocr_layer.py wrapped the original streams and added a text layer.
+                errs_soft.append(f"p{i} OCR layer added")
+                continue
+            if (got_c, got_i) != (want_c, want_i):
                 # Raw bytes differ: accept only if the decoded bytes match, and say so.
                 if decoded(got) == decoded(want):
                     errs_soft.append(f"p{i} re-encoded (decoded bytes match)")
