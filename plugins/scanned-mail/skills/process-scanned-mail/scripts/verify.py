@@ -8,8 +8,9 @@ For each document in the plan (same format as file_pages.py) checks:
   - each page's /Rotate equals the source's /Rotate plus the planned delta
   - SHA-256 of every image XObject's raw stream and of the page's content
     stream(s) equal the source page's
-  - pdftotext finds words on page 1 (the OCR layer came along), when
-    pdftotext is installed
+  - pdftotext finds words on page 1 (the OCR layer came along) whenever it
+    finds words on the source page; a scan saved without OCR passes this
+    check with a note. Skipped when pdftotext is not installed.
 
 Prints one line per document and "ALL OK" at the end. Exits 1 on any failure.
 Delete nothing unless this prints ALL OK.
@@ -56,10 +57,10 @@ def rotate_of(page):
     return int(page.obj.get("/Rotate", 0)) % 360
 
 
-def has_text(path):
+def has_text(path, page=1):
     if not shutil.which("pdftotext"):
         return None
-    out = subprocess.run(["pdftotext", "-f", "1", "-l", "1", path, "-"],
+    out = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page), path, "-"],
                          capture_output=True, text=True).stdout
     return len(out.split()) > 0
 
@@ -95,13 +96,17 @@ def main() -> int:
                     continue
                 errs.append(f"p{i} streams differ from {p['src']}:{p['page']}")
         text = has_text(dest)
-        if text is False:
-            errs.append("no text on page 1")
+        first = doc["pages"][0]
+        source_text = has_text(plan["sources"][first["src"]], first["page"])
+        if text is False and source_text:
+            errs.append("no text on page 1, but the source page has text")
+        elif text is False:
+            errs_soft.append("scan has no OCR text")
         if errs:
             failed += 1
             print(f"FAIL  {dest}: " + "; ".join(errs))
         else:
-            note = "" if text else " (pdftotext not installed, text not checked)"
+            note = " (pdftotext not installed, text not checked)" if text is None else ""
             if errs_soft:
                 note += " [" + "; ".join(errs_soft) + "]"
             print(f"ok    {len(out.pages)}p  {dest}{note}")
