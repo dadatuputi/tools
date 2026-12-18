@@ -9,6 +9,11 @@
       "name": "issue",
       "source": "./plugins/issue",
       "description": "File one bug, feature, task, docs gap, decision or incident on the project's own tracker, after grounding it in the code and asking only what the user alone knows."
+    },
+    {
+      "name": "scanned-mail",
+      "source": "./plugins/scanned-mail",
+      "description": "Split scanned paper mail into documents, file each into your records tree by its naming rules, verify the copies byte for byte, log the run, clear the scans folder and route action items."
     }
   ]
 }

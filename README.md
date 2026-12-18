@@ -45,6 +45,7 @@ plugin lives in its own folder under [`plugins/`](plugins/).
 | Plugin | Command | What it does |
 |---|---|---|
 | [`issue`](plugins/issue/skills/issue/SKILL.md) | `/issue:issue` | Turns one bug, feature, task, docs gap, decision or incident into one issue on the project's own tracker (GitHub, GitLab, Forgejo or Gitea). It reads the code and the tracker first, asks only what the user alone knows, and files nothing until the user approves the exact draft. |
+| [`scanned-mail`](plugins/scanned-mail/skills/process-scanned-mail/SKILL.md) | `/scanned-mail:process-scanned-mail` | Splits each scanner PDF of paper mail into its documents, files them into your records tree by its own naming rules (from an optional `_Mail Profile.md`), verifies every copy against the scan, logs the run, clears the scans folder and routes deadlines. It finds the scans folder itself, or asks. Needs poppler and Python `pikepdf`. |
 
 ### Install
 
