@@ -1,0 +1,4 @@
+{
+  "name": "scanned-mail",
+  "description": "Split scanned paper mail into documents, file each one into a personal records tree by its own naming rules, verify the copies byte for byte, log the run and clear the scans folder."
+}
