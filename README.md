@@ -1,8 +1,15 @@
 # tools
 
-Two things that follow me from machine to machine: a shell setup (zsh, tmux
+Three things that follow me from machine to machine: a shell setup (zsh, tmux
 and the oh-my-posh prompt, for Debian, including Proxmox hosts, and macOS with
-iTerm2), and Claude Code plugins. They install separately; take either one.
+iTerm2), Claude Code plugins, and a charter for agents. Each stands alone.
+
+## Agent charter
+
+[`charter/`](charter/) holds the principles every agent working for me reads
+first: [the charter](charter/CHARTER.md) (C1 to C12) and its
+[zero trust principles](charter/ZERO-TRUST.md) (ZT1 to ZT12). A project points
+to it with one line in its `AGENTS.md` and keeps only its own rules.
 
 ## Shell setup
 
