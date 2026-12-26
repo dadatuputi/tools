@@ -11,6 +11,11 @@
       "description": "File one bug, feature, task, docs gap, decision or incident on the project's own tracker, after grounding it in the code and asking only what the user alone knows."
     },
     {
+      "name": "carry-on",
+      "source": "./plugins/carry-on",
+      "description": "Work through a backlog without the owner: ask once up front, prove access, then keep going until the work or the time runs out, with one report at the end."
+    },
+    {
       "name": "scanned-mail",
       "source": "./plugins/scanned-mail",
       "description": "Split scanned paper mail into documents, file each into your records tree by its naming rules, verify the copies byte for byte, log the run, clear the scans folder and route action items."
