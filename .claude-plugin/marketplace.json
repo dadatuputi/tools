@@ -11,8 +11,8 @@
       "description": "File one bug, feature, task, docs gap, decision or incident on the project's own tracker, after grounding it in the code and asking only what the user alone knows."
     },
     {
-      "name": "fartlek",
-      "source": "./plugins/fartlek",
+      "name": "marathon",
+      "source": "./plugins/marathon",
       "description": "Work through a backlog without the owner: ask once up front, prove access, then keep going until the work or the time runs out, with one report at the end."
     },
     {

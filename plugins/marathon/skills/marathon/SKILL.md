@@ -1,10 +1,10 @@
 ---
-name: fartlek
+name: marathon
 description: Use when the owner wants a backlog or long plan worked without them, such as overnight, while they are away, "keep going", "don't stop", or using up usage before a reset.
 argument-hint: "[what to work on] [until when] [economical or full] [sleep mode]"
 ---
 
-# Fartlek
+# Marathon
 
 Work without the owner until the work or the time runs out. Ask them once, before they leave. After that, a question parks one item. It never stops the run.
 
