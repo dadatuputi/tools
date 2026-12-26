@@ -6,7 +6,7 @@ argument-hint: "[what to work on] [until when] [economical or full] [sleep mode]
 
 # Fartlek
 
-A fartlek is a long run at changing speeds, without stopping. Work without the owner until the work or the time runs out. Ask them once, before they leave. After that, a question parks one item. It never stops the run.
+Work without the owner until the work or the time runs out. Ask them once, before they leave. After that, a question parks one item. It never stops the run.
 
 Long runs rarely fail because the work is too hard. They stop because the agent ends its turn with work left, asks for a yes it already has, or meets a refusal with nobody there to clear it.
 
