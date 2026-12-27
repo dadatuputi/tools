@@ -23,6 +23,20 @@ This folder holds principles only: no names, host names, addresses, accounts or 
 | **C11** | **Review the whole system before risky changes.** | A change that is destructive or one-way, touches shared state (DNS, routing, authentication, secrets) or deploys on its own gets a written review of the whole system, rolls out in stages with a check between, and proves the service works afterwards. Cheap targeted tests before more end-to-end tests. | Beyer et al. 2018 (staged rollout) |
 | **C12** | **Reach systems only through the access path you were given.** | Use the project's sanctioned route, never the owner's browser or computer, or a service exposed for the occasion. A missing route is the defect: file it and close it with a route, not a detour. Fixes are general (every host, every agent), not built for one task. | |
 
+## Hygiene
+
+Whoever makes it removes it. Work isn't done (C7) while what it left behind is still there, and a cleanup that depends on someone remembering it will not happen (C6): prefer the setting or timer that removes it.
+
+| What | Rule | Removed by |
+|---|---|---|
+| **Branches** | Short-lived, one change each. A branch with no open change request and no commit for 30 days is listed for the owner with its tip commit, then removed. | The forge's "delete branch after merge" setting. |
+| **Worktrees and extra checkouts** | Made in one known place per machine, and removed when the branch merges or the task ends. | `git worktree remove`, then `git worktree prune`. |
+| **Backups an agent makes** | Version control is the backup for tracked files: no copies beside the original. A copy that is really needed goes in the scratch area with an expiry. | The scratch area's expiry. Real backups follow their own retention rules. |
+| **Artifacts, caches and temporary files** | Written only in the designated scratch or artifact area, never beside source or in a home directory. | A system timer or the CI service's artifact retention. |
+| **Repositories** | Every repository that holds work has a remote. | n/a |
+
+Delete your own merged or temporary things without asking. Anything that holds unmerged work, or that you can't show you or your team made, is recorded and put to its owner (C5). Judge "merged" by the change request or the content, not by ancestry: a squash or rebase merge leaves a merged branch looking unmerged.
+
 ## How to use it
 
 - **In a project:** start its `AGENTS.md` (or equivalent) with one line: `Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md`. Project rules cite principle IDs and don't copy their text.
@@ -45,3 +59,7 @@ Propose changes by pull request. A change to a principle's meaning needs the own
 - Parasuraman, R., Sheridan, T. B., Wickens, C. D., "A model for types and levels of human interaction with automation", *IEEE Transactions on Systems, Man, and Cybernetics, Part A* 30(3), 2000. [doi:10.1109/3468.844354](https://doi.org/10.1109/3468.844354)
 - Rose, S. et al., NIST SP 800-207 *Zero Trust Architecture*, 2020. [doi:10.6028/NIST.SP.800-207](https://doi.org/10.6028/NIST.SP.800-207)
 - Saltzer, J. H., Schroeder, M. D., "The Protection of Information in Computer Systems", *Proc. IEEE* 63(9), 1975. [doi:10.1109/PROC.1975.9939](https://doi.org/10.1109/PROC.1975.9939)
+- DORA, "Trunk-based development" (three or fewer active branches, merged at least daily). [dora.dev](https://dora.dev/capabilities/trunk-based-development/)
+- Git, `git-worktree` manual. [git-scm.com](https://git-scm.com/docs/git-worktree)
+- NIST SP 800-53 Rev. 5, 2020, SI-12 "Information Management and Retention" and SI-14 "Non-persistence". [doi:10.6028/NIST.SP.800-53r5](https://doi.org/10.6028/NIST.SP.800-53r5)
+- systemd, `tmpfiles.d` manual (age-based cleanup). [freedesktop.org](https://www.freedesktop.org/software/systemd/man/latest/tmpfiles.d.html)
