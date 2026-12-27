@@ -35,6 +35,8 @@ Whoever makes it removes it. Work isn't done (C7) while what it left behind is s
 | **Artifacts, caches and temporary files** | Written only in the designated scratch or artifact area, never beside source or in a home directory. | A system timer or the CI service's artifact retention. |
 | **Repositories** | Every repository that holds work has a remote. | n/a |
 
+**Switching it on:** each project's standards name the exact setting or timer for every row on each forge and machine it uses, and who owns it. A row with no setting is a gap to file.
+
 Delete your own merged or temporary things without asking. Anything that holds unmerged work, or that you can't show you or your team made, is recorded and put to its owner (C5). Judge "merged" by the change request or the content, not by ancestry: a squash or rebase merge leaves a merged branch looking unmerged.
 
 ## How to use it
@@ -52,14 +54,16 @@ Propose changes by pull request. A change to a principle's meaning needs the own
 
 ## Sources
 
-- Beyer, B., Jones, C., Petoff, J., Murphy, N. R. (eds.), *Site Reliability Engineering*, 2016, ch. 15 "Postmortem Culture". [sre.google](https://sre.google/sre-book/postmortem-culture/)
-- Beyer, B. et al. (eds.), *The Site Reliability Workbook*, 2018, ch. 16 "Canarying Releases". [sre.google](https://sre.google/workbook/canarying-releases/)
-- Brooks, F. P., "No Silver Bullet: Essence and Accidents of Software Engineering", *IEEE Computer* 20(4), 1987. [doi:10.1109/MC.1987.1663532](https://doi.org/10.1109/MC.1987.1663532)
-- Moseley, B. and Marks, P., "Out of the Tar Pit", 2006. [PDF](https://curtclifton.net/papers/MoseleyMarks06a.pdf)
-- Parasuraman, R., Sheridan, T. B., Wickens, C. D., "A model for types and levels of human interaction with automation", *IEEE Transactions on Systems, Man, and Cybernetics, Part A* 30(3), 2000. [doi:10.1109/3468.844354](https://doi.org/10.1109/3468.844354)
-- Rose, S. et al., NIST SP 800-207 *Zero Trust Architecture*, 2020. [doi:10.6028/NIST.SP.800-207](https://doi.org/10.6028/NIST.SP.800-207)
-- Saltzer, J. H., Schroeder, M. D., "The Protection of Information in Computer Systems", *Proc. IEEE* 63(9), 1975. [doi:10.1109/PROC.1975.9939](https://doi.org/10.1109/PROC.1975.9939)
-- DORA, "Trunk-based development" (three or fewer active branches, merged at least daily). [dora.dev](https://dora.dev/capabilities/trunk-based-development/)
-- Git, `git-worktree` manual. [git-scm.com](https://git-scm.com/docs/git-worktree)
-- NIST SP 800-53 Rev. 5, 2020, SI-12 "Information Management and Retention" and SI-14 "Non-persistence". [doi:10.6028/NIST.SP.800-53r5](https://doi.org/10.6028/NIST.SP.800-53r5)
-- systemd, `tmpfiles.d` manual (age-based cleanup). [freedesktop.org](https://www.freedesktop.org/software/systemd/man/latest/tmpfiles.d.html)
+Open a source when its "use it when" applies; none is required reading before ordinary work.
+
+- Beyer, B., Jones, C., Petoff, J., Murphy, N. R. (eds.), *Site Reliability Engineering*, 2016, ch. 15 "Postmortem Culture". [sre.google](https://sre.google/sre-book/postmortem-culture/) **Use it when:** closing an incident or bug (C8): follow its postmortem format.
+- Beyer, B. et al. (eds.), *The Site Reliability Workbook*, 2018, ch. 16 "Canarying Releases". [sre.google](https://sre.google/workbook/canarying-releases/) **Use it when:** planning a risky change (C11): stage it the way the chapter describes.
+- Brooks, F. P., "No Silver Bullet: Essence and Accidents of Software Engineering", *IEEE Computer* 20(4), 1987. [doi:10.1109/MC.1987.1663532](https://doi.org/10.1109/MC.1987.1663532) **Use it when:** weighing a build against off-the-shelf (C1, C2).
+- Moseley, B. and Marks, P., "Out of the Tar Pit", 2006. [PDF](https://curtclifton.net/papers/MoseleyMarks06a.pdf) **Use it when:** a design has grown hard to follow (C1): look for state and control you can remove.
+- Parasuraman, R., Sheridan, T. B., Wickens, C. D., "A model for types and levels of human interaction with automation", *IEEE Transactions on Systems, Man, and Cybernetics, Part A* 30(3), 2000. [doi:10.1109/3468.844354](https://doi.org/10.1109/3468.844354) **Use it when:** deciding whether a step needs the owner (C5).
+- Rose, S. et al., NIST SP 800-207 *Zero Trust Architecture*, 2020. [doi:10.6028/NIST.SP.800-207](https://doi.org/10.6028/NIST.SP.800-207) **Use it when:** designing anything that grants access (C3): check it against the tenets.
+- Saltzer, J. H., Schroeder, M. D., "The Protection of Information in Computer Systems", *Proc. IEEE* 63(9), 1975. [doi:10.1109/PROC.1975.9939](https://doi.org/10.1109/PROC.1975.9939) **Use it when:** writing or reviewing a control (C6): check least privilege and fail-safe defaults.
+- DORA, "Trunk-based development" (three or fewer active branches, merged at least daily). [dora.dev](https://dora.dev/capabilities/trunk-based-development/) **Use it when:** setting or questioning a branch rule (Hygiene).
+- Git, `git-worktree` manual. [git-scm.com](https://git-scm.com/docs/git-worktree) **Use it when:** removing a worktree, or one will not remove (Hygiene).
+- NIST SP 800-53 Rev. 5, 2020, SI-12 "Information Management and Retention" and SI-14 "Non-persistence". [doi:10.6028/NIST.SP.800-53r5](https://doi.org/10.6028/NIST.SP.800-53r5) **Use it when:** deciding how long to keep something, or whether to keep it at all (Hygiene).
+- systemd, `tmpfiles.d` manual (age-based cleanup). [freedesktop.org](https://www.freedesktop.org/software/systemd/man/latest/tmpfiles.d.html) **Use it when:** writing an expiry for scratch files on a Linux host (Hygiene).
