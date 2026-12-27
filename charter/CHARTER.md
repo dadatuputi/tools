@@ -50,7 +50,7 @@ An agent always deletes its own work when it is done with it (branches, change r
 
 ## Changing the charter
 
-Propose changes by pull request. A change to a principle's meaning needs the owner's word; wording fixes and new sources don't. Add a [changelog](CHANGELOG.md) line either way. IDs are stable: add new ones at the end, never renumber, and mark a dropped one "Retired".
+Propose changes by pull request. A change to a principle's meaning needs the owner's word; wording fixes and new sources don't. Add a [changelog](CHANGELOG.md) line either way. IDs are stable: add new ones at the end, never renumber, and mark a dropped one "Retired". Cite a source by its publisher's page (a DOI or a landing page), not a PDF file, unless the PDF is all there is.
 
 ## Sources
 
@@ -59,7 +59,7 @@ Open a source when its "use it when" applies; none is required reading before or
 - Beyer, B., Jones, C., Petoff, J., Murphy, N. R. (eds.), *Site Reliability Engineering*, 2016, ch. 15 "Postmortem Culture". [sre.google](https://sre.google/sre-book/postmortem-culture/) **Use it when:** closing an incident or bug (C8): follow its postmortem format.
 - Beyer, B. et al. (eds.), *The Site Reliability Workbook*, 2018, ch. 16 "Canarying Releases". [sre.google](https://sre.google/workbook/canarying-releases/) **Use it when:** planning a risky change (C11): stage it the way the chapter describes.
 - Brooks, F. P., "No Silver Bullet: Essence and Accidents of Software Engineering", *IEEE Computer* 20(4), 1987. [doi:10.1109/MC.1987.1663532](https://doi.org/10.1109/MC.1987.1663532) **Use it when:** weighing a build against off-the-shelf (C1, C2).
-- Moseley, B. and Marks, P., "Out of the Tar Pit", 2006. [PDF](https://curtclifton.net/papers/MoseleyMarks06a.pdf) **Use it when:** a design has grown hard to follow (C1): look for state and control you can remove.
+- Moseley, B. and Marks, P., "Out of the Tar Pit", 2006. No DOI or publisher page: [copy of the paper](https://curtclifton.net/papers/MoseleyMarks06a.pdf). **Use it when:** a design has grown hard to follow (C1): look for state and control you can remove.
 - Parasuraman, R., Sheridan, T. B., Wickens, C. D., "A model for types and levels of human interaction with automation", *IEEE Transactions on Systems, Man, and Cybernetics, Part A* 30(3), 2000. [doi:10.1109/3468.844354](https://doi.org/10.1109/3468.844354) **Use it when:** deciding whether a step needs the owner (C5).
 - Rose, S. et al., NIST SP 800-207 *Zero Trust Architecture*, 2020. [doi:10.6028/NIST.SP.800-207](https://doi.org/10.6028/NIST.SP.800-207) **Use it when:** designing anything that grants access (C3): check it against the tenets.
 - Saltzer, J. H., Schroeder, M. D., "The Protection of Information in Computer Systems", *Proc. IEEE* 63(9), 1975. [doi:10.1109/PROC.1975.9939](https://doi.org/10.1109/PROC.1975.9939) **Use it when:** writing or reviewing a control (C6): check least privilege and fail-safe defaults.
