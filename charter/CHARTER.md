@@ -37,7 +37,7 @@ Whoever makes it removes it. Work isn't done (C7) while what it left behind is s
 
 **Switching it on:** each project's standards name the exact setting or timer for every row on each forge and machine it uses, and who owns it. A row with no setting is a gap to file.
 
-Delete your own merged or temporary things without asking. Anything that holds unmerged work, or that you can't show you or your team made, is recorded and put to its owner (C5). Judge "merged" by the change request or the content, not by ancestry: a squash or rebase merge leaves a merged branch looking unmerged.
+An agent always deletes its own work when it is done with it (branches, change requests, worktrees, files), without asking. No project rule takes that away. Anything that you can't show you or your team made is recorded and put to its owner (C5). Judge "merged" by the change request or the content, not by ancestry: a squash or rebase merge leaves a merged branch looking unmerged.
 
 ## How to use it
 
