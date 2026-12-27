@@ -1,6 +1,6 @@
 # Agent charter
 
-**Version 1.1.0** ([changelog](https://github.com/dadatuputi/tools/blob/main/charter/CHANGELOG.md))
+**Version 1.1.0** ([changelog](https://github.com/dadatuputi/tools/blob/main/charter/CHANGELOG.md)) <!-- x-release-please-version -->
 
 **Bottom line:** Build the simplest thing that works, out of off-the-shelf parts, on zero trust. Spend the owner's attention only where a step can't be undone. Every design, refactor and major bug fix names the principles below that it follows, and says why when it departs from one.
 
@@ -18,7 +18,7 @@ Being pointed at this charter is enough: follow it from then on. It asks three t
 
 To check, compare the version above with the one in the project's `AGENTS.md` (or equivalent), whose first line points here and records the last version its past work was reviewed against:
 
-`Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.1.0)`
+`Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.1.0)` <!-- x-release-please-version -->
 
 | The project's line shows | Past work |
 |---|---|
@@ -49,24 +49,24 @@ The change that files the review also updates the line. If a review is due and i
 
 - **In a project:** start its `AGENTS.md` (or equivalent) with the line shown in "Start here". Project rules cite principle IDs and don't copy their text.
 - **Designs and refactors:** a short "Charter" section lists the principles that shaped the design, the zero trust principles it meets, and any departure with its reason and a tracking issue.
-- **Pull requests:** the body carries one line with the version you followed and the principles that mattered, for example `Charter: v1.1.0, C1, C2, ZT4 (replaces a stored token with short-lived credentials)` or `Charter: v1.1.0, n/a (typo)`.
+- **Pull requests:** the body carries one line with the version you followed and the principles that mattered, for example `Charter: v1.1.0, C1, C2, ZT4 (replaces a stored token with short-lived credentials)`. When none did, write `n/a (typo)` in place of the principles. <!-- x-release-please-version -->
 - **Standards:** every explicit rule names the principle it serves (`C5`, `ZT7`). A rule that serves none is a candidate for deletion.
 - **Major bug fixes and incidents:** the closing comment says which principle, if any, would have prevented it, and whether it is being adopted now.
 - **Departures:** allowed when written down. A departure without a reason is a review finding.
 
 ## Changing the charter
 
-Propose changes by pull request. A change to a principle's meaning needs the owner's word; wording fixes and new sources don't. Add a [changelog](CHANGELOG.md) line either way. IDs are stable: add new ones at the end, never renumber, and mark a dropped one "Retired".
+Propose changes by pull request. A change to a principle's meaning needs the owner's word; wording fixes and new sources don't. IDs are stable: add new ones at the end, never renumber, and mark a dropped one "Retired".
 
 The charter, [ZERO-TRUST.md](ZERO-TRUST.md) included, has one version number, which follows [Semantic Versioning](https://semver.org/):
 
-| Number | Goes up when | Example |
+| Number | Goes up when | Commit and pull request title |
 |---|---|---|
-| First (2.0.0) | A principle is dropped or now asks for something different. | C5 lets agents spend money. |
-| Second (1.2.0) | A principle or rule is added. | A new C13. |
-| Third (1.1.1) | Only wording or sources change. | A clearer sentence. |
+| First | A principle is dropped or now asks for something different. | `feat(charter)!: ...` with a `BREAKING CHANGE:` footer |
+| Second | A principle or rule is added. | `feat(charter): ...` |
+| Third | Only wording or sources change. | `fix(charter): ...` |
 
-The pull request sets the new number at the top of this file and in the changelog. Once it merges, tag the merge commit `charter-v1.1.0` (with its own number), so any version can be read back later, and move every environment that loads a fixed copy to that commit.
+The title is all you write: don't edit a version number or the [changelog](CHANGELOG.md) by hand. After the change merges, [release-please](https://github.com/googleapis/release-please) opens a release pull request that sets both. Check that its number fits the table, then merge it. That creates the tag (`charter-v` and the number), so any version can be read back later. Then move every environment that loads a fixed copy to the tagged commit. A `docs(charter)` title makes no new version, so don't use it for a change to this text.
 
 ## Sources
 
