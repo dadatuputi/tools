@@ -1,10 +1,32 @@
 # Agent charter
 
+**Version 1.1.0** ([changelog](https://github.com/dadatuputi/tools/blob/main/charter/CHANGELOG.md)) <!-- x-release-please-version -->
+
 **Bottom line:** Build the simplest thing that works, out of off-the-shelf parts, on zero trust. Spend the owner's attention only where a step can't be undone. Every design, refactor and major bug fix names the principles below that it follows, and says why when it departs from one.
 
 The owner is the person the work is for. The charter applies to every agent and person doing that work, whatever the vendor or model. **Read it first**, then the project's own rules, which may add detail or be stricter.
 
 This folder holds principles only: no names, host names, addresses, accounts or grants. Those belong in each project.
+
+## Start here
+
+Being pointed at this charter is enough: follow it from then on. It asks three things of you.
+
+1. **Apply it to all future work.** Read the principles before you design, build, change or recommend anything, and check the result against them before you call it done (C7).
+2. **Apply it to past work: review it, don't rewrite it.** Go through what the project already has (code, scripts, pipelines, services, access) and list in one issue what departs from a principle. For each item say replace, delete or keep, and why. Fix during the review only what is small and easy to undo. Anything larger is its own change, made when the owner picks it from the list or when that part next breaks or is extended (C2). Until then it stays as it is.
+3. **Check for updates, then do 1 and 2 again.** Check at the start of every task. An agent that lives for one task checks once. One that keeps running checks each time it picks up new work. No timer is needed: a project nobody is working on has nothing to apply.
+
+To check, compare the version above with the one in the project's `AGENTS.md` (or equivalent), whose first line points here and records the last version its past work was reviewed against:
+
+`Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.1.0)` <!-- x-release-please-version -->
+
+| The project's line shows | Past work |
+|---|---|
+| The current version, or one that differs only in the last number | Nothing to do. |
+| An older first or second number | Read the changelog entries since then and review past work against what they changed, not the whole charter. |
+| No version | It was never reviewed: review it against the whole charter. |
+
+The change that files the review also updates the line. If a review is due and isn't your task, don't stop for it: open one issue that asks for it, unless one is open, and carry on. If your environment gave you a fixed copy of this charter and the changelog shows a newer version, follow your copy and report it the same way.
 
 ## Principles
 
@@ -25,16 +47,26 @@ This folder holds principles only: no names, host names, addresses, accounts or 
 
 ## How to use it
 
-- **In a project:** start its `AGENTS.md` (or equivalent) with one line: `Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md`. Project rules cite principle IDs and don't copy their text.
+- **In a project:** start its `AGENTS.md` (or equivalent) with the line shown in "Start here". Project rules cite principle IDs and don't copy their text.
 - **Designs and refactors:** a short "Charter" section lists the principles that shaped the design, the zero trust principles it meets, and any departure with its reason and a tracking issue.
-- **Pull requests:** the body carries one line, for example `Charter: C1, C2, ZT4 (replaces a stored token with short-lived credentials)` or `Charter: n/a (typo)`.
+- **Pull requests:** the body carries one line with the version you followed and the principles that mattered, for example `Charter: v1.1.0, C1, C2, ZT4 (replaces a stored token with short-lived credentials)`. When none did, write `n/a (typo)` in place of the principles. <!-- x-release-please-version -->
 - **Standards:** every explicit rule names the principle it serves (`C5`, `ZT7`). A rule that serves none is a candidate for deletion.
 - **Major bug fixes and incidents:** the closing comment says which principle, if any, would have prevented it, and whether it is being adopted now.
 - **Departures:** allowed when written down. A departure without a reason is a review finding.
 
 ## Changing the charter
 
-Propose changes by pull request. A change to a principle's meaning needs the owner's word; wording fixes and new sources don't. Add a [changelog](CHANGELOG.md) line either way. IDs are stable: add new ones at the end, never renumber, and mark a dropped one "Retired".
+Propose changes by pull request. A change to a principle's meaning needs the owner's word; wording fixes and new sources don't. IDs are stable: add new ones at the end, never renumber, and mark a dropped one "Retired".
+
+The charter, [ZERO-TRUST.md](ZERO-TRUST.md) included, has one version number, which follows [Semantic Versioning](https://semver.org/):
+
+| Number | Goes up when | Commit and pull request title |
+|---|---|---|
+| First | A principle is dropped or now asks for something different. | `feat(charter)!: ...` with a `BREAKING CHANGE:` footer |
+| Second | A principle or rule is added. | `feat(charter): ...` |
+| Third | Only wording or sources change. | `fix(charter): ...` |
+
+The title is all you write: don't edit a version number or the [changelog](CHANGELOG.md) by hand. After the change merges, [release-please](https://github.com/googleapis/release-please) opens a release pull request that sets both. Check that its number fits the table, then merge it. That creates the tag (`charter-v` and the number), so any version can be read back later. Then move every environment that loads a fixed copy to the tagged commit. A `docs(charter)` title makes no new version, so don't use it for a change to this text.
 
 ## Sources
 
@@ -43,5 +75,6 @@ Propose changes by pull request. A change to a principle's meaning needs the own
 - Brooks, F. P., "No Silver Bullet: Essence and Accidents of Software Engineering", *IEEE Computer* 20(4), 1987. [doi:10.1109/MC.1987.1663532](https://doi.org/10.1109/MC.1987.1663532)
 - Moseley, B. and Marks, P., "Out of the Tar Pit", 2006. [PDF](https://curtclifton.net/papers/MoseleyMarks06a.pdf)
 - Parasuraman, R., Sheridan, T. B., Wickens, C. D., "A model for types and levels of human interaction with automation", *IEEE Transactions on Systems, Man, and Cybernetics, Part A* 30(3), 2000. [doi:10.1109/3468.844354](https://doi.org/10.1109/3468.844354)
+- Preston-Werner, T., *Semantic Versioning 2.0.0*. [semver.org](https://semver.org/spec/v2.0.0.html)
 - Rose, S. et al., NIST SP 800-207 *Zero Trust Architecture*, 2020. [doi:10.6028/NIST.SP.800-207](https://doi.org/10.6028/NIST.SP.800-207)
 - Saltzer, J. H., Schroeder, M. D., "The Protection of Information in Computer Systems", *Proc. IEEE* 63(9), 1975. [doi:10.1109/PROC.1975.9939](https://doi.org/10.1109/PROC.1975.9939)
