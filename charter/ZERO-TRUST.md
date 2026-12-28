@@ -41,6 +41,8 @@ Answer these in the design or PR. "Not applicable" is fine when it's true.
 
 ## Sources
 
+[SOURCES.md](SOURCES.md) says what each one says and what to do with it.
+
 1. Rose, S., Borchert, O., Mitchell, S., Connelly, S., NIST SP 800-207 *Zero Trust Architecture*, 2020. [doi:10.6028/NIST.SP.800-207](https://doi.org/10.6028/NIST.SP.800-207)
 2. Chandramouli, R., Butcher, Z., NIST SP 800-207A *A Zero Trust Architecture Model for Access Control in Cloud-Native Applications*, 2023. [doi:10.6028/NIST.SP.800-207A](https://doi.org/10.6028/NIST.SP.800-207A)
 3. NCCoE, NIST SP 1800-35 *Implementing a Zero Trust Architecture*, 2025. [csrc.nist.gov](https://csrc.nist.gov/pubs/sp/1800/35/final)
