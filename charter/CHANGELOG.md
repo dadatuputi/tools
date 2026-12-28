@@ -2,6 +2,14 @@
 
 Newest first. The first two parts of the version number say whether past work needs another look ([CHARTER.md](CHARTER.md), "Start here"). Entries after 1.1.0 are written by release-please from the commit messages.
 
+## [1.2.1](https://github.com/dadatuputi/tools/compare/charter-v1.2.0...charter-v1.2.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **charter:** summarize each cited source in SOURCES.md ([d8a4fbe](https://github.com/dadatuputi/tools/commit/d8a4fbe1b88e5e56750308d96465cc51865105bb))
+* **charter:** summarize each cited source in SOURCES.md ([13a3d57](https://github.com/dadatuputi/tools/commit/13a3d57d5a13d775a82f46860a04528f459ad51b))
+
 ## [1.2.0](https://github.com/dadatuputi/tools/compare/charter-v1.1.0...charter-v1.2.0) (2026-12-27)
 
 
