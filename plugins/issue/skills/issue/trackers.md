@@ -35,9 +35,11 @@ where `<skill dir>` is the base directory shown when this skill loads.
 `$FORGEJO_TOKEN`. If neither is documented, ask the user. Never search the
 Keychain. `create` and `comment` take `--dry-run`, which checks the labels
 exist and prints what would be sent. If the project documents `tea` or `fj`
-instead, use that. The helper exists because neither CLI is standard and
-`curl` would put the token on a command line; it adds the dry run and refuses
-unknown labels.
+instead, use that. The helper exists because no official CLI covers Forgejo
+(checked 2026-12: `tea` is archived, its successor `gt` targets Gitea, and
+`fj` documents no dry run, no labels on create and no token from the
+environment). It takes the token from the Keychain or the environment, adds the
+dry run and refuses unknown labels.
 
 For any other tracker, use the project's documented tool or a connected
 integration. With neither, end with paste-ready text.

@@ -28,7 +28,7 @@ What it sets up, in order:
 Put anything that only applies to one machine in `~/.zshrc.local` (or
 `~/.zshrc.local.pre` for things that must run before completion). The file is
 not committed, so it is the place for anything private, such as SSH agent
-sockets, tokens read from files, or tool paths. See `.zshrc.local.example`.
+sockets or tool paths. Don't export credentials there. See `.zshrc.local.example`.
 
 `conda init zsh` writes into `~/.zshrc`, which is now a link into this repo.
 After running it, move the block it adds into `~/.zshrc.local` and

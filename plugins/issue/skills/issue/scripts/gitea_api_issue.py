@@ -41,14 +41,27 @@ def token(service):
     sys.exit("Give --token-service (the project's documented Keychain service) or set FORGEJO_TOKEN.")
 
 
+class SameOrigin(urllib.request.HTTPRedirectHandler):
+    """Keep the token across a redirect on the same host (a renamed repository), and nowhere else."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        old, to = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if new and (old.scheme, old.netloc) == (to.scheme, to.netloc):
+            new.add_unredirected_header("Authorization", req.get_header("Authorization"))
+        return new
+
+
 def call(host, path, tok, method="GET", data=None):
     req = urllib.request.Request(
         f"https://{host}/api/v1{path}",
         method=method,
         data=json.dumps(data).encode() if data is not None else None,
-        headers={"Authorization": f"token {tok}", "Content-Type": "application/json"},
+        headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=20) as r:
+    # Unredirected: urllib would otherwise carry the token to whatever host a redirect names.
+    req.add_unredirected_header("Authorization", f"token {tok}")
+    with urllib.request.build_opener(SameOrigin).open(req, timeout=20) as r:
         return json.load(r)
 
 

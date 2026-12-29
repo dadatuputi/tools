@@ -21,7 +21,8 @@
 # # Extra PATH entries for tools installed in your home directory
 # path+=( $HOME/.tool/bin )
 #
-# # Read a credential from a file at runtime; never put the value here.
-# export SOME_TOKEN="$(cat ~/.config/some-tool/token 2>/dev/null)"
+# # Don't export credentials here: every program the shell starts, agents
+# # included, inherits them. Give one command its token each time it runs:
+# some-tool() { SOME_TOKEN="$(cat ~/.config/some-tool/token)" command some-tool "$@"; }
 #
 # # Blocks that installers append (conda init, etc.) also belong here.

@@ -46,12 +46,20 @@ def digest(stream):
         return "dec:" + hashlib.sha256(stream.read_bytes()).hexdigest()
 
 
+def plain(stream):
+    """Decoded bytes, or the stored bytes for filters that are not undone (JPEG scans)."""
+    try:
+        return stream.read_bytes()
+    except pikepdf.PdfError:
+        return stream.read_raw_bytes()
+
+
 def decoded(page):
     content = page.obj.get("/Contents")
     streams = list(content) if isinstance(content, pikepdf.Array) else [content]
     imgs = page.get_images() if hasattr(page, "get_images") else page.images
-    return ([hashlib.sha256(s.read_bytes()).hexdigest() for s in streams if s is not None],
-            sorted((str(n), hashlib.sha256(x.read_bytes()).hexdigest()) for n, x in imgs.items()))
+    return ([hashlib.sha256(plain(s)).hexdigest() for s in streams if s is not None],
+            sorted((str(n), hashlib.sha256(plain(x)).hexdigest()) for n, x in imgs.items()))
 
 
 def rotate_of(page):
