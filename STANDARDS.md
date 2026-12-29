@@ -17,7 +17,8 @@ Serves C2, C6, C10.
 
 ## Versions
 
-A project that releases versions uses one of these two schemes, and no other.
+A project that releases versions uses one of these two schemes, and no other. The "Use it for"
+column applies when a project first picks one: a project already releasing with either keeps it.
 
 | Scheme | Use it for | Form |
 |---|---|---|
