@@ -46,8 +46,10 @@ def call(host, path, tok, method="GET", data=None):
         f"https://{host}/api/v1{path}",
         method=method,
         data=json.dumps(data).encode() if data is not None else None,
-        headers={"Authorization": f"token {tok}", "Content-Type": "application/json"},
+        headers={"Content-Type": "application/json"},
     )
+    # Unredirected: urllib would otherwise carry the token to whatever host a redirect names.
+    req.add_unredirected_header("Authorization", f"token {tok}")
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 

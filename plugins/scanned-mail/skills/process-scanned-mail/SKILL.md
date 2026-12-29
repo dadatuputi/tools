@@ -43,7 +43,8 @@ School). If it does not, ask.
 shell. In a remote session that reaches the user's computer through device
 tools, run commands there (`device_bash`, folder under `$HOME/mnt/<name>`)
 and stage files to the container only to look at page images. Keep helper
-files in a scratch folder outside the records tree. Needed: `pdfinfo`,
+files in a scratch folder outside the records tree, and remove that folder
+when the run ends. Needed: `pdfinfo`,
 `pdftotext`, `pdftoppm`, Python 3 with `pikepdf` and Pillow;
 `tesseract` for scans saved without OCR.
 
@@ -103,7 +104,8 @@ Show one table: `# | Source → pages | Document (key facts) | Destination |
 Verdict`, then the dropped pages, the documents that will get OCR (step 7a),
 and the action items. Ask the user to
 approve before writing anything, even when past runs were approved as
-proposed.
+proposed. In the same message, say that approving also deletes the scans once
+verification passes, discarded and blank pages included, for good.
 
 ## 6. Build
 

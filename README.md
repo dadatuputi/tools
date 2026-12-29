@@ -43,7 +43,11 @@ This repository used to be called `linuxenv`. A machine that cloned it to
 The prompt needs a Nerd Font in the terminal. iTerm2 uses MesloLGS NF:
 https://github.com/romkatv/powerlevel10k#meslo-nerd-font-patched-for-powerlevel10k
 
-See [ZSH.md](ZSH.md), [TMUX.md](TMUX.md) and [PACKAGES.md](PACKAGES.md).
+`--packages` installs what [`install.sh`](install.sh) lists (apt or Homebrew).
+`zoxide` is optional and picked up if installed. If `en_US.UTF-8` is missing on
+Debian (`locale -a`), enable it with `dpkg-reconfigure locales`.
+
+See [ZSH.md](ZSH.md) and [TMUX.md](TMUX.md).
 
 ## Claude Code plugins
 
