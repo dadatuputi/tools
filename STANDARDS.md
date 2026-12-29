@@ -2,7 +2,7 @@
 
 Explicit rules that every project follows. Principles are in [the charter](charter/CHARTER.md); a project's own rules
 stay in that project and may add detail or be stricter. A project's `AGENTS.md` links this page directly, so every rule
-here is one link away from it.
+here is one link away from it. Each section names the charter principles it serves.
 
 ## Names
 
@@ -12,6 +12,8 @@ Commit subjects and pull request titles follow [Conventional Commits 1.0.0](http
 
 Types: `feat` (new behaviour), `fix` (bug), `perf` (faster), `refactor` (same behaviour, new shape), `docs`, `test`,
 `ci`, `build` (packaging and dependencies), `chore` (upkeep), `style` (formatting), `revert`.
+
+Serves C2, C6, C10.
 
 ## Versions
 
@@ -25,3 +27,5 @@ A project that releases versions uses one of these two schemes, and no other.
 - Calendar versions have no leading zeros. The four-number form is not a valid semantic version, so check that the
   tools reading it accept it.
 - A calendar version says when, not what broke: every release has a changelog that names breaking changes.
+
+Serves C2, C10.
