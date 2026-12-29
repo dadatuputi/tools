@@ -11,6 +11,8 @@ first: [the charter](charter/CHARTER.md) (C1 to C12) and its
 [zero trust principles](charter/ZERO-TRUST.md) (ZT1 to ZT12). A project points
 to it with one line in its `AGENTS.md` and keeps only its own rules.
 
+[STANDARDS.md](STANDARDS.md) holds the explicit rules every project shares: names and version numbers.
+
 ## Shell setup
 
 | File | Linked to | What it is |
