@@ -23,7 +23,8 @@ Two files in the scans folder are never scans:
 **Scans folder.** Use the first of these that gives an answer:
 
 1. A path in the invocation arguments.
-2. A path recorded in memory, CLAUDE.md, or the profile.
+2. A path recorded in memory, the project's agent instructions (`AGENTS.md`,
+   `CLAUDE.md`), or the profile.
 3. A search of the folders you can reach (connected folders, `~/Documents`,
    `~/Desktop`, sync folders such as Seafile, Dropbox, iCloud Drive,
    OneDrive, and mounted volumes), at most four levels deep, for a folder
@@ -41,12 +42,13 @@ School). If it does not, ask.
 
 **Where to run.** Work where the folder is. In a local session, use the
 shell. In a remote session that reaches the user's computer through device
-tools, run commands there (`device_bash`, folder under `$HOME/mnt/<name>`)
-and stage files to the container only to look at page images. Keep helper
+tools, run commands there (in Claude, `device_bash`, folder under
+`$HOME/mnt/<name>`) and copy files to your own machine only to look at page
+images. Keep helper
 files in a scratch folder outside the records tree, and remove that folder
 when the run ends. Needed: `pdfinfo`,
-`pdftotext`, `pdftoppm`, Python 3 with `pikepdf` and Pillow;
-`tesseract` for scans saved without OCR.
+`pdftotext`, `pdftoppm`, `qpdf`, Python 3 with `pikepdf` and Pillow;
+`ocrmypdf` for scans saved without OCR (all are in Homebrew and apt).
 
 ## 1. Inventory
 
@@ -109,17 +111,24 @@ verification passes, discarded and blank pages included, for good.
 
 ## 6. Build
 
-Write the plan as JSON (format in the script headers) and run the scripts
-kept beside this file:
+Write the plan as JSON in the scratch folder (format in the header of
+`scripts/verify.py`, beside this file). Then build each document with `qpdf`
+in the scratch folder, and move it into place with `mv -n`, which never
+overwrites:
 
 ```bash
-python3 -I <skill dir>/scripts/file_pages.py plan.json          # add --mkdir only for folders the user approved
+qpdf --empty --compress-streams=n --decode-level=none \
+  --pages "$A" 1-2 "$B" 3 -- --rotate=+90:2 "$scratch/01.pdf"
+mv -n "$scratch/01.pdf" "<destination>"
 ```
 
-It copies pages without re-rendering, so each filed page keeps the scan's
-own image and content streams, applies rotation deltas, and refuses to
-overwrite any existing file. It checks every destination before it writes
-anything.
+`--pages` takes source files and page numbers in the order they are filed.
+`--rotate=+90:2` turns page 2 of the new file 90 degrees clockwise; repeat it
+for each rotated page. The two flags before `--pages` keep the scan's own
+streams, so nothing is re-encoded. Never give `qpdf` a destination inside the
+records tree: it overwrites. Create a destination folder only if the user
+approved it. A file left in the scratch folder means its destination already
+exists: stop and ask.
 
 ## 7. Verify (required before deleting)
 
@@ -127,10 +136,10 @@ anything.
 python3 -I <skill dir>/scripts/verify.py plan.json
 ```
 
-It checks page count, `/Rotate`, the SHA-256 of every image and content
-stream against the source page, and that page 1 still has text. Then look at
-every filed file that has a rotated page to confirm it reads upright. Go on
-only on `ALL OK`.
+It checks page count, rotation, that every image is byte for byte the scan's,
+that every page renders exactly like its source page, and that page 1 still
+has text. Then look at every filed file that has a rotated page to confirm it
+reads upright. Go on only on `ALL OK`.
 
 ### 7a. OCR (on by default)
 
@@ -140,16 +149,15 @@ is needed, but list it in the manifest. Skip this only if the profile says
 OCR is off.
 
 ```bash
-python3 -I <skill dir>/scripts/ocr_layer.py <filed file.pdf> ...    # --lang eng by default
+ocrmypdf --skip-text --output-type pdf --optimize 0 "<filed file>" "<filed file>"
 ```
 
-It OCRs only the pages with no text, draws the text invisibly over the
-page, and keeps the image and original content streams byte for byte. It
-checks this before it replaces the file. Run verify.py again afterwards: it
-accepts a page whose only change is the added text layer. OCR the filed
-copies, never the scans. Some scanner settings save PDFs (often PDF/A)
-without OCR. If every batch arrives without text, mention the scanner's
-searchable-PDF option once.
+It adds invisible text to the pages that have none and leaves the images as
+they were; `-l` sets the language. Keep these flags: without them it may
+re-encode the scan, and add none that clean, deskew or rotate. Run verify.py
+again afterwards, and go on only on `ALL OK`. OCR the filed copies, never the
+scans. Some scanner settings save PDFs (often PDF/A) without OCR. If every
+batch arrives without text, mention the scanner's searchable-PDF option once.
 
 ## 8. Log
 

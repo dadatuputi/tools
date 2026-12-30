@@ -11,7 +11,8 @@ only the user knows: what they saw, what they want, which trade-off they
 prefer. The code, the tracker, the logs and the docs supply every other fact.
 **Nothing is built or fixed.** The skill ends with an issue link.
 
-`/issue <type> <description>`. Types: `feature`, `bug`, `task`, `docs`,
+Invoked as `/issue <type> <description>`, or however your agent runs a skill by
+name. Types: `feature`, `bug`, `task`, `docs`,
 `decision`, `incident` (details, templates and title rules in
 [types.md](types.md)). A kind the project defines in its labels or templates
 is accepted too: use its template, or the closest shape in types.md. With no
@@ -85,8 +86,8 @@ The project says where and how its issues are filed; this skill does not.
    problem has come back makes this a regression; link it.
 4. Read the code the issue touches: the state, the UI, the settings, the tests
    nearby. Record each path and the symbol in it (function, type, setting
-   key), so the reference survives a file move. Dispatch an Explore agent when
-   it spans many files.
+   key), so the reference survives a file move. When it spans many files, hand the
+   search to a read-only subagent if your agent has them.
 5. Collect the facts the repo holds for this type ([types.md](types.md)). For a
    bug: the version or commit, the platform, recent commits to the area, the
    logs, and whether it reproduces.
@@ -124,8 +125,9 @@ Each question carries:
 - the real options (alternatives a reasonable person would pick, no strawmen);
 - your recommendation and its reason in one line.
 
-Discrete choices go through AskUserQuestion: up to four questions per call.
-In every question the recommended option is first and its label ends with
+Discrete choices go through your agent's question tool if it has one (Claude
+Code: AskUserQuestion, up to four questions per call), else as numbered
+questions with lettered options in chat. In every question the recommended option is first and its label ends with
 "(Recommended)". Open questions go in plain text, numbered, each with a
 recommendation. A round is usually two to five questions.
 
@@ -135,7 +137,7 @@ Open questions. A task or docs issue often needs a single round.
 
 ## 5. Draft, show, approve
 
-Write the body to the scratchpad, never into the repo, and show it in full in
+Write the body to a scratch file outside the repo, and show it in full in
 chat. Shape, in order of precedence: the repo's template for this type; the
 shape of the repo's recent issues of this type; the default in
 [types.md](types.md). Omit an empty section.

@@ -297,7 +297,7 @@ and do not put the details in chat-visible tracker text. Find the project's
 route: `SECURITY.md` (at the root, `.github/` or `docs/`), the contact links in
 the template config, the project's instructions, private vulnerability
 reporting on GitHub, or a confidential issue on GitLab
-(`glab issue create --confidential`) when the policy names one. Draft the report in the scratchpad (summary, details,
+(`glab issue create --confidential`) when the policy names one. Draft the report in a scratch file outside the repo (summary, details,
 proof of concept, impact) and tell the user the route. If there is no route,
 the only public issue allowed asks the maintainers for a security contact and
 contains no details.
