@@ -1,6 +1,6 @@
 # Agent charter
 
-**Version 1.2.1** ([changelog](https://github.com/dadatuputi/tools/blob/main/charter/CHANGELOG.md)) <!-- x-release-please-version -->
+**Version 1.3.0** ([changelog](https://github.com/dadatuputi/tools/blob/main/charter/CHANGELOG.md)) <!-- x-release-please-version -->
 
 **Bottom line:** Build the simplest thing that works, out of off-the-shelf parts, on zero trust. Spend the owner's attention only where a step can't be undone. Every design, refactor and major bug fix names the principles below that it follows, and says why when it departs from one.
 
@@ -18,7 +18,7 @@ Being pointed at this charter is enough: follow it from then on. It asks three t
 
 To check, compare the version above with the one in the project's `AGENTS.md` (or equivalent), whose first line points here and records the last version its past work was reviewed against:
 
-`Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.2.1)` <!-- x-release-please-version -->
+`Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.3.0)` <!-- x-release-please-version -->
 
 | The project's line shows | Past work |
 |---|---|
@@ -65,7 +65,7 @@ An agent always deletes its own work when it is done with it (branches, change r
 
 - **In a project:** start its `AGENTS.md` (or equivalent) with the line shown in "Start here". Project rules cite principle IDs and don't copy their text.
 - **Designs and refactors:** a short "Charter" section lists the principles that shaped the design, the zero trust principles it meets, and any departure with its reason and a tracking issue.
-- **Pull requests:** the body carries one line with the version you followed and the principles that mattered, for example `Charter: v1.2.1, C1, C2, ZT4 (replaces a stored token with short-lived credentials)`. When none did, write `n/a (typo)` in place of the principles. <!-- x-release-please-version -->
+- **Pull requests:** the body carries one line with the version you followed and the principles that mattered, for example `Charter: v1.3.0, C1, C2, ZT4 (replaces a stored token with short-lived credentials)`. When none did, write `n/a (typo)` in place of the principles. <!-- x-release-please-version -->
 - **Standards:** every explicit rule names the principle it serves (`C5`, `ZT7`). A rule that serves none is a candidate for deletion.
 - **Major bug fixes and incidents:** the closing comment says which principle, if any, would have prevented it, and whether it is being adopted now.
 - **Departures:** allowed when written down. A departure without a reason is a review finding.
