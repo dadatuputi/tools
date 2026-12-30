@@ -18,7 +18,7 @@
     {
       "name": "scanned-mail",
       "source": "./plugins/scanned-mail",
-      "description": "Split scanned paper mail into documents, file each into your records tree by its naming rules, verify the copies byte for byte, log the run, clear the scans folder and route action items."
+      "description": "Split scanned paper mail into documents, file each into your records tree by its naming rules, verify the copies against the scan, log the run, clear the scans folder and route action items."
     }
   ]
 }

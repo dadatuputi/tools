@@ -3,75 +3,127 @@
 
 Usage: python3 -I verify.py plan.json
 
-For each document in the plan (same format as file_pages.py) checks:
+plan.json:
+{
+  "sources": {"A": "/abs/path/img20261018_101500.pdf", ...},
+  "documents": [
+    {"dest": "/abs/path/records/Financial/2026-10-12 - Example.pdf",
+     "pages": [{"src": "A", "page": 1}, {"src": "A", "page": 2, "rotate": 90}]}
+  ],
+  "dropped": [{"src": "A", "page": 3}]
+}
+
+"page" counts from 1. "rotate" is a clockwise delta (90, 180, 270) added to
+the page's existing /Rotate. "dropped" names the pages that are filed nowhere
+(blank backs, discards).
+
+It checks that the plan files at least one document and that every source page
+is either filed or listed as dropped. For each document it checks:
   - page count matches the plan
-  - each page's /Rotate equals the source's /Rotate plus the planned delta
-  - SHA-256 of every image XObject's raw stream and of the page's content
-    stream(s) equal the source page's (a page that ocr_layer.py gave a text
-    layer passes when its images and original streams are unchanged)
-  - pdftotext finds words on page 1 (the OCR layer came along) whenever it
-    finds words on the source page; a scan saved without OCR passes this
-    check with a note. Skipped when pdftotext is not installed.
+  - the filed file is not one of the scans
+  - each page has the source page's size and crop
+  - each page's images are the source page's, byte for byte as stored, so the
+    scan was not re-encoded
+  - each page renders (pdftoppm) pixel for pixel like the source page with the
+    planned rotation, so nothing visible was added, covered or lost
+  - each page whose source has text still has the same words; a scan saved
+    without OCR passes with a note
 
 Prints one line per document and "ALL OK" at the end. Exits 1 on any failure.
 Delete nothing unless this prints ALL OK.
 """
 import hashlib
 import json
-import shutil
+import os
 import subprocess
 import sys
+import tempfile
 
 import pikepdf
 
 
-def page_hashes(page):
-    content = page.obj.get("/Contents")
-    streams = []
-    if isinstance(content, pikepdf.Array):
-        streams = list(content)
-    elif content is not None:
-        streams = [content]
-    contents = [digest(s) for s in streams]
-    imgs = page.get_images() if hasattr(page, "get_images") else page.images
-    images = sorted((str(name), digest(x)) for name, x in imgs.items())
-    return contents, images
-
-
-def digest(stream):
-    """Hash the stream as stored; if a writer re-encoded it, hash it decoded."""
-    try:
-        return "raw:" + hashlib.sha256(stream.read_raw_bytes()).hexdigest()
-    except Exception:  # noqa: BLE001
-        return "dec:" + hashlib.sha256(stream.read_bytes()).hexdigest()
-
-
-def plain(stream):
-    """Decoded bytes, or the stored bytes for filters that are not undone (JPEG scans)."""
-    try:
-        return stream.read_bytes()
-    except pikepdf.PdfError:
-        return stream.read_raw_bytes()
-
-
-def decoded(page):
-    content = page.obj.get("/Contents")
-    streams = list(content) if isinstance(content, pikepdf.Array) else [content]
-    imgs = page.get_images() if hasattr(page, "get_images") else page.images
-    return ([hashlib.sha256(plain(s)).hexdigest() for s in streams if s is not None],
-            sorted((str(n), hashlib.sha256(plain(x)).hexdigest()) for n, x in imgs.items()))
+def images(page):
+    found = page.get_images() if hasattr(page, "get_images") else page.images
+    return sorted(hashlib.sha256(x.read_raw_bytes()).hexdigest() for x in found.values())
 
 
 def rotate_of(page):
     return int(page.obj.get("/Rotate", 0)) % 360
 
 
-def has_text(path, page=1):
-    if not shutil.which("pdftotext"):
-        return None
-    out = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page), path, "-"],
-                         capture_output=True, text=True).stdout
-    return len(out.split()) > 0
+def size_of(page):
+    return ([float(v) for v in page.mediabox], [float(v) for v in page.cropbox],
+            float(page.obj.get("/UserUnit", 1)))
+
+
+def render(path, number, tmp):
+    """Page `number` of the file as it is shown, crop box and layers applied."""
+    base = os.path.join(tmp, "shot")
+    subprocess.run(["pdftoppm", "-cropbox", "-r", "150", "-f", str(number), "-l", str(number),
+                    "-singlefile", path, base], check=True, capture_output=True)
+    with open(base + ".ppm", "rb") as fh:
+        return fh.read()
+
+
+def turned_page(page, rotate, tmp):
+    """A one-page copy of a source page with /Rotate set to `rotate`."""
+    one = pikepdf.new()
+    one.pages.append(page)
+    one.pages[0].Rotate = rotate
+    path = os.path.join(tmp, "source.pdf")
+    one.save(path)
+    return path
+
+
+def words(path, number):
+    out = subprocess.run(["pdftotext", "-f", str(number), "-l", str(number), path, "-"],
+                         capture_output=True, text=True, check=True).stdout
+    return out.split()
+
+
+def load(path):
+    """Open a PDF, without the images its pages list but never draw (qpdf drops those)."""
+    pdf = pikepdf.open(path)
+    pdf.remove_unreferenced_resources()
+    return pdf
+
+
+def check(doc, sources, paths, tmp):
+    dest = doc["dest"]
+    errs, notes = [], []
+    if any(os.path.samefile(dest, path) for path in paths.values()):
+        errs.append("destination is one of the scans")
+    out = load(dest)
+    if len(out.pages) != len(doc["pages"]):
+        errs.append(f"{len(out.pages)} pages, plan says {len(doc['pages'])}")
+    for i, (p, got) in enumerate(zip(doc["pages"], out.pages), start=1):
+        source, number = paths[p["src"]], p["page"]
+        if number < 1:
+            raise ValueError("pages count from 1")
+        want = sources[p["src"]].pages[number - 1]
+        turned = (rotate_of(want) + p.get("rotate", 0)) % 360
+        before = words(source, number)
+        if not before:
+            notes.append(f"p{i} scan has no OCR text")
+        if rotate_of(got) != turned:
+            errs.append(f"p{i} rotate {rotate_of(got)}, plan says {turned}")
+        elif size_of(got) != size_of(want):
+            errs.append(f"p{i} page size or crop differs from {p['src']}:{number}")
+        elif images(got) != images(want):
+            errs.append(f"p{i} images differ from {p['src']}:{number}")
+        elif render(dest, i, tmp) != render(turned_page(want, turned, tmp), 1, tmp):
+            errs.append(f"p{i} looks different from {p['src']}:{number}")
+        elif before and words(dest, i) != before:
+            errs.append(f"p{i} text differs from {p['src']}:{number}")
+    return errs, notes, len(out.pages)
+
+
+def unaccounted(plan, sources):
+    """Source pages the plan neither files nor drops."""
+    listed = [p for doc in plan["documents"] for p in doc["pages"]] + plan.get("dropped", [])
+    named = {(p["src"], p["page"]) for p in listed}
+    return [f"{key}:{n}" for key, pdf in sources.items()
+            for n in range(1, len(pdf.pages) + 1) if (key, n) not in named]
 
 
 def main() -> int:
@@ -80,52 +132,32 @@ def main() -> int:
         return 2
     with open(sys.argv[1], encoding="utf-8") as fh:
         plan = json.load(fh)
-    sources = {k: pikepdf.open(v) for k, v in plan["sources"].items()}
+    sources = {k: load(v) for k, v in plan["sources"].items()}
     failed = 0
-    for doc in plan["documents"]:
-        dest = doc["dest"]
-        errs = []
-        errs_soft = []
-        try:
-            out = pikepdf.open(dest)
-        except Exception as exc:  # noqa: BLE001
-            print(f"FAIL  {dest}: cannot open ({exc})")
-            failed += 1
-            continue
-        if len(out.pages) != len(doc["pages"]):
-            errs.append(f"{len(out.pages)} pages, plan says {len(doc['pages'])}")
-        for i, (p, got) in enumerate(zip(doc["pages"], out.pages), start=1):
-            want = sources[p["src"]].pages[p["page"] - 1]
-            if rotate_of(got) != (rotate_of(want) + p.get("rotate", 0)) % 360:
-                errs.append(f"p{i} rotate {rotate_of(got)}")
-            got_c, got_i = page_hashes(got)
-            want_c, want_i = page_hashes(want)
-            if (got_i == want_i and len(got_c) == len(want_c) + 3
-                    and got_c[1:1 + len(want_c)] == want_c):
-                # ocr_layer.py wrapped the original streams and added a text layer.
-                errs_soft.append(f"p{i} OCR layer added")
-                continue
-            if (got_c, got_i) != (want_c, want_i):
-                # Raw bytes differ: accept only if the decoded bytes match, and say so.
-                if decoded(got) == decoded(want):
-                    errs_soft.append(f"p{i} re-encoded (decoded bytes match)")
-                    continue
-                errs.append(f"p{i} streams differ from {p['src']}:{p['page']}")
-        text = has_text(dest)
-        first = doc["pages"][0]
-        source_text = has_text(plan["sources"][first["src"]], first["page"])
-        if text is False and source_text:
-            errs.append("no text on page 1, but the source page has text")
-        elif text is False:
-            errs_soft.append("scan has no OCR text")
-        if errs:
-            failed += 1
-            print(f"FAIL  {dest}: " + "; ".join(errs))
-        else:
-            note = " (pdftotext not installed, text not checked)" if text is None else ""
-            if errs_soft:
-                note += " [" + "; ".join(errs_soft) + "]"
-            print(f"ok    {len(out.pages)}p  {dest}{note}")
+    if not plan["documents"]:
+        print("FAIL  the plan files no documents")
+        failed += 1
+    missing = unaccounted(plan, sources)
+    if missing:
+        print("FAIL  pages neither filed nor dropped: " + ", ".join(missing))
+        failed += 1
+    seen = set()
+    with tempfile.TemporaryDirectory() as tmp:
+        for doc in plan["documents"]:
+            dest = doc["dest"]
+            try:
+                errs, notes, pages = check(doc, sources, plan["sources"], tmp)
+            except Exception as exc:  # noqa: BLE001 - any doubt is a FAIL
+                errs, notes, pages = [f"cannot check ({exc})"], [], 0
+            if dest in seen:
+                errs.append("two documents in the plan share this destination")
+            seen.add(dest)
+            if errs:
+                failed += 1
+                print(f"FAIL  {dest}: " + "; ".join(errs))
+            else:
+                note = " [" + "; ".join(notes) + "]" if notes else ""
+                print(f"ok    {pages}p  {dest}{note}")
     if failed:
         print(f"{failed} FAILED")
         return 1

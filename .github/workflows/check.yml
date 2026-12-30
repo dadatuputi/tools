@@ -1,0 +1,60 @@
+# The checks a pull request must pass before it merges into main.
+# Pull requests that release-please opens wait for a maintainer to approve the run.
+name: check
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q zsh qpdf ocrmypdf poppler-utils python3-pikepdf python3-pil
+          npm install -g @anthropic-ai/claude-code
+      - name: Shell syntax
+        run: |
+          shellcheck install.sh tests/*.sh
+          zsh -n .zshrc
+      - name: Plugins and skills
+        run: |
+          claude plugin validate .
+          for plugin in plugins/*; do claude plugin validate "$plugin"; done
+          for skill in plugins/*/skills/*/; do
+            pipx run --spec skills-ref==0.1.1 agentskills validate "$skill"
+          done
+      - name: Script tests
+        run: |
+          /usr/bin/python3 tests/gitea_redirect_test.py
+          tests/scanned_mail_test.sh
+  title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      # STANDARDS.md "Names": Conventional Commits, at most 72 characters.
+      - uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6.1.1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            docs
+            test
+            ci
+            build
+            chore
+            style
+            revert
+          headerPattern: '^(?=.{1,72}$)(\w+)(?:\(([^()]*)\))?!?: (.+)$'
+          headerPatternCorrespondence: type, scope, subject
