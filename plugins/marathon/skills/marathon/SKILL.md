@@ -1,6 +1,6 @@
 ---
 name: marathon
-description: Use when the owner wants a backlog or long plan worked without them, such as overnight, while they are away, "keep going", "don't stop", or using up usage before a reset.
+description: Use when the owner wants a backlog or long plan worked without them, such as overnight, while they are away, "keep going", "don't stop", or using up usage before a reset. Optional arguments [what] [until when] [economical|full] [sleep].
 ---
 
 # Marathon

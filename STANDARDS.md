@@ -30,3 +30,19 @@ column applies when a project first picks one: a project already releasing with 
 - A calendar version says when, not what broke: every release has a changelog that names breaking changes.
 
 Serves C2, C10.
+
+## Skills
+
+Skills follow the open [Agent Skills specification](https://agentskills.io/specification), and a skill is just as useful
+with every provider.
+
+- One shared copy of each skill, in neutral wording. Anything a provider needs to load it is thin packaging beside the
+  skill.
+- A skill may use a capability only one provider has, such as a question prompt or helper agents, if it also says what
+  to do without it.
+- A provider-specific extension to the format (a field or file only one provider reads) is allowed only when the skill
+  cannot be improved within the specification. The pull request justifies it in full, and the owner accepts it before
+  it merges.
+- `agentskills validate` passes for every skill.
+
+Serves C2, C10.
