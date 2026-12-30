@@ -48,7 +48,8 @@ images. Keep helper
 files in a scratch folder outside the records tree, and remove that folder
 when the run ends. Needed: `pdfinfo`,
 `pdftotext`, `pdftoppm`, `qpdf`, Python 3 with `pikepdf` and Pillow;
-`ocrmypdf` for scans saved without OCR (all are in Homebrew and apt).
+`ocrmypdf` for scans saved without OCR. All are in apt; Homebrew has all but
+`pikepdf`, which comes from pip.
 
 ## 1. Inventory
 
@@ -112,13 +113,15 @@ verification passes, discarded and blank pages included, for good.
 ## 6. Build
 
 Write the plan as JSON in the scratch folder (format in the header of
-`scripts/verify.py`, beside this file). Then build each document with `qpdf`
-in the scratch folder, and move it into place with `mv -n`, which never
-overwrites:
+`scripts/verify.py`, beside this file), listing every page you do not file
+under `dropped`. Then build each document with `qpdf` in the scratch folder,
+make it searchable there with `ocrmypdf`, and move it into place with `mv -n`,
+which never overwrites:
 
 ```bash
 qpdf --empty --compress-streams=n --decode-level=none \
   --pages "$A" 1-2 "$B" 3 -- --rotate=+90:2 "$scratch/01.pdf"
+ocrmypdf --skip-text --output-type pdf --optimize 0 "$scratch/01.pdf" "$scratch/01.pdf"
 mv -n "$scratch/01.pdf" "<destination>"
 ```
 
@@ -130,34 +133,26 @@ records tree: it overwrites. Create a destination folder only if the user
 approved it. A file left in the scratch folder means its destination already
 exists: stop and ask.
 
+Every filed document must end up searchable. `ocrmypdf` adds invisible text to
+the pages that have none and leaves the images as they were; `-l` sets the
+language. Keep those flags: without them it may re-encode the scan, and add
+none that clean, deskew or rotate. Skip it only if the profile says OCR is
+off. Never OCR the scans themselves. Some scanner settings save PDFs (often
+PDF/A) without OCR; if every batch arrives without text, mention the
+scanner's searchable-PDF option once.
+
 ## 7. Verify (required before deleting)
 
 ```bash
 python3 -I <skill dir>/scripts/verify.py plan.json
 ```
 
-It checks page count, rotation, that every image is byte for byte the scan's,
-that every page renders exactly like its source page, and that page 1 still
-has text. Then look at every filed file that has a rotated page to confirm it
-reads upright. Go on only on `ALL OK`.
-
-### 7a. OCR (on by default)
-
-Every filed document must end up searchable. If a filed page has no text
-layer (verify.py notes `scan has no OCR text`), add one. No extra approval
-is needed, but list it in the manifest. Skip this only if the profile says
-OCR is off.
-
-```bash
-ocrmypdf --skip-text --output-type pdf --optimize 0 "<filed file>" "<filed file>"
-```
-
-It adds invisible text to the pages that have none and leaves the images as
-they were; `-l` sets the language. Keep these flags: without them it may
-re-encode the scan, and add none that clean, deskew or rotate. Run verify.py
-again afterwards, and go on only on `ALL OK`. OCR the filed copies, never the
-scans. Some scanner settings save PDFs (often PDF/A) without OCR. If every
-batch arrives without text, mention the scanner's searchable-PDF option once.
+It checks that every scan page is filed or listed as dropped, page count,
+size and rotation, that every image is byte for byte the scan's, that every
+page renders like its source page, and that text the scan had is unchanged.
+Then look at every filed file that has a rotated page to confirm it reads
+upright. Go on only on `ALL OK`. On a `FAIL`, keep the scans and tell the
+user.
 
 ## 8. Log
 

@@ -23,7 +23,8 @@ PY
 cat > plan.json <<PLAN
 {"sources": {"A": "$tmp/scan.pdf"},
  "documents": [{"dest": "$tmp/filed.pdf",
-   "pages": [{"src": "A", "page": 2, "rotate": 90}, {"src": "A", "page": 3}]}]}
+   "pages": [{"src": "A", "page": 2, "rotate": 90}, {"src": "A", "page": 3}]}],
+ "dropped": [{"src": "A", "page": 1}]}
 PLAN
 
 build() { # build <output> <pages>
@@ -52,5 +53,38 @@ must_fail "a page with part of it painted over"
 
 build filed.pdf 2
 must_fail "a missing page"
+
+# The same checks against a scan that already has text, with a shared resource dictionary.
+ocrmypdf --skip-text --output-type pdf --optimize 0 scan.pdf ocr.pdf
+python3 - <<'PY'
+import pikepdf
+pdf = pikepdf.open("ocr.pdf")
+shared = pikepdf.Dictionary()
+for page in pdf.pages:
+    for kind, entries in page.obj.Resources.items():
+        if isinstance(entries, pikepdf.Dictionary):
+            if kind not in shared:
+                shared[kind] = pikepdf.Dictionary()
+            for name, value in list(entries.items()):
+                shared[kind][name] = value
+shared = pdf.make_indirect(shared)
+for page in pdf.pages:
+    page.obj.Resources = shared
+pdf.save("scan.pdf")
+PY
+edit() { # edit <python>, applied to filed.pdf
+  python3 -c "import pikepdf; pdf = pikepdf.open('filed.pdf', allow_overwriting_input=True); $1; pdf.save('filed.pdf')"
+}
+build filed.pdf 2-3
+must_pass "a copy of a scan that has text"
+edit "pdf.pages[1].CropBox = [0, 0, 300, 400]"
+must_fail "a cropped page"
+build filed.pdf 2-3
+edit "p = pdf.pages[1]; p.obj.Contents = pdf.make_stream(b' '.join(s for s in p.obj.Contents.read_bytes().split(b'\\n') if b'/OCR' not in s))"
+must_fail "a page that lost its text"
+
+build filed.pdf 2-3
+sed -i 's/"dropped": \[.*\]}/"dropped": []}/' plan.json
+must_fail "a page neither filed nor dropped"
 
 echo "scanned-mail: all tests passed"

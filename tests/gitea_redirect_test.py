@@ -5,11 +5,13 @@ import importlib.util
 import os
 import ssl
 import subprocess
+import sys
 import tempfile
 import threading
 from pathlib import Path
 
 HELPER = Path(__file__).resolve().parents[1] / "plugins/issue/skills/issue/scripts/gitea_api_issue.py"
+sys.dont_write_bytecode = True
 seen = {}
 
 

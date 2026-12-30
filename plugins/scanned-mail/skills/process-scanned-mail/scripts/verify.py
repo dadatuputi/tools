@@ -9,21 +9,25 @@ plan.json:
   "documents": [
     {"dest": "/abs/path/records/Financial/2026-10-12 - Example.pdf",
      "pages": [{"src": "A", "page": 1}, {"src": "A", "page": 2, "rotate": 90}]}
-  ]
+  ],
+  "dropped": [{"src": "A", "page": 3}]
 }
 
 "page" counts from 1. "rotate" is a clockwise delta (90, 180, 270) added to
-the page's existing /Rotate.
+the page's existing /Rotate. "dropped" names the pages that are filed nowhere
+(blank backs, discards).
 
-For each document it checks:
+It checks that the plan files at least one document and that every source page
+is either filed or listed as dropped. For each document it checks:
   - page count matches the plan
+  - the filed file is not one of the scans
+  - each page has the source page's size and crop
   - each page's images are the source page's, byte for byte as stored, so the
     scan was not re-encoded
   - each page renders (pdftoppm) pixel for pixel like the source page with the
-    planned rotation, so nothing was added, covered or lost. Invisible OCR
-    text does not change the rendering.
-  - pdftotext finds words on page 1 whenever it finds words on the source
-    page; a scan saved without OCR passes with a note
+    planned rotation, so nothing visible was added, covered or lost
+  - each page whose source has text still has the same words; a scan saved
+    without OCR passes with a note
 
 Prints one line per document and "ALL OK" at the end. Exits 1 on any failure.
 Delete nothing unless this prints ALL OK.
@@ -47,47 +51,79 @@ def rotate_of(page):
     return int(page.obj.get("/Rotate", 0)) % 360
 
 
-def render(page, rotate, tmp):
-    """The page as a viewer shows it with /Rotate set to `rotate`."""
-    one = pikepdf.new()
-    one.pages.append(page)
-    one.pages[0].Rotate = rotate
-    path = os.path.join(tmp, "page")
-    one.save(path + ".pdf")
-    subprocess.run(["pdftoppm", "-r", "150", "-singlefile", path + ".pdf", path],
-                   check=True, capture_output=True)
-    with open(path + ".ppm", "rb") as fh:
+def size_of(page):
+    return ([float(v) for v in page.mediabox], [float(v) for v in page.cropbox],
+            float(page.obj.get("/UserUnit", 1)))
+
+
+def render(path, number, tmp):
+    """Page `number` of the file as it is shown, crop box and layers applied."""
+    base = os.path.join(tmp, "shot")
+    subprocess.run(["pdftoppm", "-cropbox", "-r", "150", "-f", str(number), "-l", str(number),
+                    "-singlefile", path, base], check=True, capture_output=True)
+    with open(base + ".ppm", "rb") as fh:
         return fh.read()
 
 
-def has_text(path, page=1):
-    out = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page), path, "-"],
+def turned_page(page, rotate, tmp):
+    """A one-page copy of a source page with /Rotate set to `rotate`."""
+    one = pikepdf.new()
+    one.pages.append(page)
+    one.pages[0].Rotate = rotate
+    path = os.path.join(tmp, "source.pdf")
+    one.save(path)
+    return path
+
+
+def words(path, number):
+    out = subprocess.run(["pdftotext", "-f", str(number), "-l", str(number), path, "-"],
                          capture_output=True, text=True, check=True).stdout
-    return len(out.split()) > 0
+    return out.split()
+
+
+def load(path):
+    """Open a PDF, without the images its pages list but never draw (qpdf drops those)."""
+    pdf = pikepdf.open(path)
+    pdf.remove_unreferenced_resources()
+    return pdf
 
 
 def check(doc, sources, paths, tmp):
     dest = doc["dest"]
-    out = pikepdf.open(dest)
     errs, notes = [], []
+    if any(os.path.samefile(dest, path) for path in paths.values()):
+        errs.append("destination is one of the scans")
+    out = load(dest)
     if len(out.pages) != len(doc["pages"]):
         errs.append(f"{len(out.pages)} pages, plan says {len(doc['pages'])}")
     for i, (p, got) in enumerate(zip(doc["pages"], out.pages), start=1):
-        want = sources[p["src"]].pages[p["page"] - 1]
+        source, number = paths[p["src"]], p["page"]
+        if number < 1:
+            raise ValueError("pages count from 1")
+        want = sources[p["src"]].pages[number - 1]
         turned = (rotate_of(want) + p.get("rotate", 0)) % 360
+        before = words(source, number)
+        if not before:
+            notes.append(f"p{i} scan has no OCR text")
         if rotate_of(got) != turned:
             errs.append(f"p{i} rotate {rotate_of(got)}, plan says {turned}")
+        elif size_of(got) != size_of(want):
+            errs.append(f"p{i} page size or crop differs from {p['src']}:{number}")
         elif images(got) != images(want):
-            errs.append(f"p{i} images differ from {p['src']}:{p['page']}")
-        elif render(got, turned, tmp) != render(want, turned, tmp):
-            errs.append(f"p{i} looks different from {p['src']}:{p['page']}")
-    first = doc["pages"][0]
-    if not has_text(dest):
-        if has_text(paths[first["src"]], first["page"]):
-            errs.append("no text on page 1, but the source page has text")
-        else:
-            notes.append("scan has no OCR text")
+            errs.append(f"p{i} images differ from {p['src']}:{number}")
+        elif render(dest, i, tmp) != render(turned_page(want, turned, tmp), 1, tmp):
+            errs.append(f"p{i} looks different from {p['src']}:{number}")
+        elif before and words(dest, i) != before:
+            errs.append(f"p{i} text differs from {p['src']}:{number}")
     return errs, notes, len(out.pages)
+
+
+def unaccounted(plan, sources):
+    """Source pages the plan neither files nor drops."""
+    listed = [p for doc in plan["documents"] for p in doc["pages"]] + plan.get("dropped", [])
+    named = {(p["src"], p["page"]) for p in listed}
+    return [f"{key}:{n}" for key, pdf in sources.items()
+            for n in range(1, len(pdf.pages) + 1) if (key, n) not in named]
 
 
 def main() -> int:
@@ -96,8 +132,15 @@ def main() -> int:
         return 2
     with open(sys.argv[1], encoding="utf-8") as fh:
         plan = json.load(fh)
-    sources = {k: pikepdf.open(v) for k, v in plan["sources"].items()}
+    sources = {k: load(v) for k, v in plan["sources"].items()}
     failed = 0
+    if not plan["documents"]:
+        print("FAIL  the plan files no documents")
+        failed += 1
+    missing = unaccounted(plan, sources)
+    if missing:
+        print("FAIL  pages neither filed nor dropped: " + ", ".join(missing))
+        failed += 1
     seen = set()
     with tempfile.TemporaryDirectory() as tmp:
         for doc in plan["documents"]:
