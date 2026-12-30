@@ -2,6 +2,14 @@
 
 Newest first. The first two parts of the version number say whether past work needs another look ([CHARTER.md](CHARTER.md), "Start here"). Entries after 1.1.0 are written by release-please from the commit messages.
 
+## [1.3.0](https://github.com/dadatuputi/tools/compare/charter-v1.2.1...charter-v1.3.0) (2026-12-30)
+
+
+### Features
+
+* **charter:** make little-used tools earn their keep (C2) ([cd77645](https://github.com/dadatuputi/tools/commit/cd776453ea36db1639795e6cc6db64bac2280c25))
+* **charter:** make little-used tools earn their keep (C2) ([2edb1d9](https://github.com/dadatuputi/tools/commit/2edb1d9557aad06bbde7c50b735b9e3eb0c4138a))
+
 ## [1.2.1](https://github.com/dadatuputi/tools/compare/charter-v1.2.0...charter-v1.2.1) (2026-12-28)
 
 
