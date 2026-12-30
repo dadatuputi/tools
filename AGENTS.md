@@ -2,7 +2,7 @@
 
 Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.2.1)
 
-Then [STANDARDS.md](STANDARDS.md): how to name commits, pull requests and issues, and how to number releases.
+Then [STANDARDS.md](STANDARDS.md): how to name commits, pull requests and issues, how to number releases, and how to write skills.
 
 ## Cleanup in this repository
 

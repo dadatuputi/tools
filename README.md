@@ -11,7 +11,7 @@ first: [the charter](charter/CHARTER.md) (C1 to C12) and its
 [zero trust principles](charter/ZERO-TRUST.md) (ZT1 to ZT12). A project points
 to it with one line in its `AGENTS.md` and keeps only its own rules.
 
-[STANDARDS.md](STANDARDS.md) holds the explicit rules every project shares: names and version numbers.
+[STANDARDS.md](STANDARDS.md) holds the explicit rules every project shares: names, version numbers and skills.
 
 ## Shell setup
 
@@ -90,7 +90,7 @@ clone, then run `claude plugin marketplace update tools` and
 
 1. Create `plugins/<name>/.claude-plugin/plugin.json` with at least `name`.
 2. Put each skill in `plugins/<name>/skills/<skill>/SKILL.md`, with any
-   scripts beside it. Use only the frontmatter the Agent Skills format defines,
+   scripts beside it. Follow the [Skills standard](STANDARDS.md#skills),
    and no tool that only one agent has without saying what others do instead.
 3. List the plugin in `.claude-plugin/marketplace.json`.
 4. Run `claude plugin validate .`, `claude plugin validate plugins/<name>` and
